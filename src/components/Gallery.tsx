@@ -20,17 +20,6 @@ export type GalleryImage = GalleryItem & {
   link?: { label: string; href: string };
 };
 
-// Cycled to give the masonry layout varied tile heights without needing the
-// images' intrinsic dimensions up front.
-const MASONRY_ASPECTS = [
-  "aspect-[3/4]",
-  "aspect-square",
-  "aspect-[4/5]",
-  "aspect-[5/4]",
-  "aspect-square",
-  "aspect-[4/6]",
-];
-
 // Full-screen photos tolerate a lower quality than the default 75 with no
 // visible loss. The hover-preload below must request this same value so it
 // warms the exact optimizer URL the lightbox will display.
@@ -160,10 +149,11 @@ export function Gallery({
   // make browsers fetch image variants 2-4x larger than needed.
   // `caption` renders inside the button (spans only — a <button> can't hold a
   // <figcaption>) so clicking the caption also opens the viewer.
+  // Each tile takes the photo's own aspect ratio (from Velite's intrinsic
+  // width/height), so portraits and landscapes both show uncropped.
   const tile = (
     image: GalleryImage,
     i: number,
-    aspect: string,
     sizes: string,
     caption?: React.ReactNode
   ) =>
@@ -173,7 +163,8 @@ export function Gallery({
       "group block w-full cursor-pointer text-left",
       <>
         <span
-          className={`relative block w-full overflow-hidden border border-sand ${aspect}`}
+          className="relative block w-full overflow-hidden border border-sand"
+          style={{ aspectRatio: `${image.src.width} / ${image.src.height}` }}
         >
           <Image
             src={image.src.src}
@@ -182,9 +173,6 @@ export function Gallery({
             sizes={sizes}
             placeholder="blur"
             blurDataURL={image.src.blurDataURL}
-            // Frontmatter `position` picks which part of the photo survives
-            // the crop, same as a location's coverPosition.
-            style={{ objectPosition: image.position }}
             className="object-cover transition-transform duration-500 group-hover:scale-103"
           />
         </span>
@@ -249,7 +237,6 @@ export function Gallery({
             {tile(
               image,
               i,
-              MASONRY_ASPECTS[i % MASONRY_ASPECTS.length],
               "(max-width: 640px) 50vw, 300px",
               (image.link || image.caption) && (
                 <span className="mb-2 block">
