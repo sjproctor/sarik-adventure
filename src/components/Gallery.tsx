@@ -70,7 +70,7 @@ function LightboxImage({ slide }: { slide: LightboxSlide }) {
             href={slide.link.href}
             className="absolute bg-terracotta/90 px-3 py-1 text-xs font-semibold text-cream backdrop-blur-sm transition-colors hover:bg-terracotta"
           >
-            See {slide.link.label}
+            See more {slide.link.label}
             <span aria-hidden className="ml-1.5">
               →
             </span>
@@ -209,7 +209,7 @@ export function Gallery({
                   <span className="mt-3 block">
                     {image.albumTitle && (
                       <span className="text-xs font-semibold tracking-wide text-terracotta uppercase">
-                        {image.albumTitle} Album
+                        {image.albumTitle}
                       </span>
                     )}
                     {image.caption && (
