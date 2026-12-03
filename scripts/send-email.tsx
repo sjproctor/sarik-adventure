@@ -6,7 +6,7 @@
 //
 // Options for any mode:
 //   --note "..."      a personal paragraph above the location
-//   --subject "..."   override the default "We've landed in <place>" subject
+//   --subject "..."   override the default "Hello from <place>" subject
 //   --name Sam        greeting name for the TEST email (subscribers get their own)
 //
 // Each subscriber gets their own email (only their address in "To"), so
@@ -62,7 +62,8 @@ type Subscriber = { email: string; firstName?: string };
 async function fetchSubscribers(): Promise<Subscriber[]> {
   // A separate read-only token keeps the website's signup token write-only;
   // falls back to AIRTABLE_TOKEN if that one is also granted read access.
-  const token = process.env.AIRTABLE_READ_TOKEN?.trim() || requireEnv("AIRTABLE_TOKEN");
+  const token =
+    process.env.AIRTABLE_READ_TOKEN?.trim() || requireEnv("AIRTABLE_TOKEN");
   const base = requireEnv("AIRTABLE_BASE_ID");
   const table = requireEnv("AIRTABLE_TABLE_NAME");
 
@@ -94,7 +95,9 @@ async function fetchSubscribers(): Promise<Subscriber[]> {
     };
     for (const { fields } of page.records) {
       const email =
-        typeof fields.Email === "string" ? fields.Email.trim().toLowerCase() : "";
+        typeof fields.Email === "string"
+          ? fields.Email.trim().toLowerCase()
+          : "";
       if (!EMAIL_PATTERN.test(email) || fields.Unsubscribed === true) continue;
       const firstName =
         typeof fields.Name === "string"
@@ -143,7 +146,9 @@ async function sendBatch(
     body: JSON.stringify(emails),
   });
   if (!res.ok) {
-    throw new Error(`Resend request failed (HTTP ${res.status}): ${await res.text()}`);
+    throw new Error(
+      `Resend request failed (HTTP ${res.status}): ${await res.text()}`
+    );
   }
 }
 
@@ -151,10 +156,13 @@ async function sendBatch(
 
 const location = getLocationUpdateProps().location;
 const slug = location.url.split("/").pop()!;
-const subject = values.subject ?? `We've landed in ${location.title}, ${location.region}`;
+const subject =
+  values.subject ?? `Hello from ${location.title}, ${location.region}`;
 
 console.log(`Email: "${subject}"`);
-console.log(`Location: ${location.title}, ${location.region} (${location.stay})`);
+console.log(
+  `Location: ${location.title}, ${location.region} (${location.stay})`
+);
 
 const linkProblems = await findUnreachableLinks(getLocationUpdateProps());
 for (const p of linkProblems) console.warn(`✖ ${p}`);
@@ -172,7 +180,9 @@ if (!values["for-real"] && !values.list) {
   const email = await buildEmail(testTo, values.name, `[TEST] ${subject}`);
   await sendBatch(apiKey, [email], `test/${slug}/${Date.now()}`);
   console.log(`\n✔ Sent a TEST email to ${testTo} only.`);
-  console.log("  Nothing went to subscribers. Run with --list to see who would get it.");
+  console.log(
+    "  Nothing went to subscribers. Run with --list to see who would get it."
+  );
   process.exit(0);
 }
 
@@ -189,7 +199,8 @@ if (alreadySent.size > 0) {
   );
 }
 console.log(`${pending.length} would be emailed now:`);
-for (const s of pending) console.log(`  ${s.email}${s.firstName ? ` (${s.firstName})` : ""}`);
+for (const s of pending)
+  console.log(`  ${s.email}${s.firstName ? ` (${s.firstName})` : ""}`);
 
 if (values.list) {
   console.log("\n--list: nothing was sent.");
@@ -203,13 +214,17 @@ if (pending.length === 0) {
   process.exit(0);
 }
 if (linkProblems.length > 0) {
-  console.error("\n✖ Not sending: deploy the site first so the photo and link work.");
+  console.error(
+    "\n✖ Not sending: deploy the site first so the photo and link work."
+  );
   process.exit(1);
 }
 // Only a person at a terminal can confirm; a non-interactive run (CI, a
 // script, an AI assistant's shell) can never send to the list.
 if (!process.stdin.isTTY) {
-  console.error("\n✖ --for-real needs an interactive terminal to confirm. Nothing sent.");
+  console.error(
+    "\n✖ --for-real needs an interactive terminal to confirm. Nothing sent."
+  );
   process.exit(1);
 }
 const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -249,7 +264,8 @@ for (let i = 0; i < pending.length; i += BATCH_SIZE) {
   sentCount += chunk.length;
   console.log(`  sent ${sentCount}/${pending.length}`);
   // Stay well under Resend's per-second rate limit.
-  if (i + BATCH_SIZE < pending.length) await new Promise((r) => setTimeout(r, 600));
+  if (i + BATCH_SIZE < pending.length)
+    await new Promise((r) => setTimeout(r, 600));
 }
 
 console.log(`\n✔ Emailed ${sentCount} subscriber(s). Recorded in ${logPath}.`);
