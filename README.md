@@ -264,6 +264,29 @@ security headers (HSTS,
 nosniff, frame and permissions policies) are applied to every route in
 [next.config.ts](next.config.ts).
 
+## Subscriber emails
+
+When we move, subscribers get a "where we are now" email built from the
+location marked `status: current`: its title, cover photo, summary, and a link
+to its page. It's sent through [Resend](https://resend.com) from
+`sayhi@sarikadventures.com`; replies land in the Zoho inbox. The template is
+[src/emails/LocationUpdate.tsx](src/emails/LocationUpdate.tsx).
+
+1. Deploy the new location first. The email's photo and link point at the
+   live site, and both scripts warn if they aren't there yet.
+2. `pnpm email:preview` opens the email in the browser.
+3. `pnpm email:send` sends one `[TEST]` copy to `EMAIL_TEST_RECIPIENT` only.
+4. `pnpm email:send --list` shows who would get it, without sending.
+5. `pnpm email:send --for-real` emails every subscriber after you type `send`
+   to confirm.
+
+Add `--note "..."` to any of these for a personal paragraph above the
+location. To unsubscribe someone, tick their `Unsubscribed` checkbox in
+Airtable (add the checkbox column the first time). Who has been emailed for
+each location is recorded in `.email-sends/`, so re-running never emails anyone
+twice. These run locally, so `RESEND_EMAIL_SERVICE`, `AIRTABLE_READ_TOKEN` and
+`EMAIL_TEST_RECIPIENT` live only in `.env.local`, not in Vercel.
+
 ## Accessibility
 
 The site aims for **WCAG 2.1 AA**: semantic markup, a skip-to-content link,

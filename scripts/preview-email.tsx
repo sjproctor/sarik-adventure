@@ -11,9 +11,11 @@ import { execFile } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { render, toPlainText } from "@react-email/render";
-import { LocationUpdate } from "@/emails/LocationUpdate";
 import { getLocationUpdateProps } from "@/emails/location-update-data";
+import {
+  findUnreachableLinks,
+  renderLocationUpdate,
+} from "@/emails/render-location-update";
 
 const { values } = parseArgs({
   options: {
@@ -24,8 +26,7 @@ const { values } = parseArgs({
 });
 
 const props = getLocationUpdateProps({ name: values.name, note: values.note });
-const html = await render(<LocationUpdate {...props} />);
-const text = toPlainText(html);
+const { html, text } = await renderLocationUpdate(props);
 
 const outDir = ".email-preview";
 mkdirSync(outDir, { recursive: true });
@@ -37,23 +38,12 @@ console.log(`Rendered email for ${props.location.title}, ${props.location.region
 console.log(`  ${htmlPath}`);
 console.log(`  ${join(outDir, "location-update.txt")}`);
 
-// The email points at the LIVE site, so a location (or a new cover photo)
-// that hasn't been deployed yet shows a broken image and a 404 link.
-const checks = [
-  ["Cover photo", props.location.cover.src],
-  ["Location page", props.location.url],
-] as const;
-let allLive = true;
-for (const [label, url] of checks) {
-  const status = await fetch(url, { method: "HEAD" })
-    .then((r) => r.status)
-    .catch(() => 0);
-  if (status !== 200) {
-    allLive = false;
-    console.warn(`  ✖ ${label} is not live yet (HTTP ${status || "error"}): ${url}`);
-  }
+const problems = await findUnreachableLinks(props);
+if (problems.length === 0) {
+  console.log("  ✔ Cover photo and location page are live");
+} else {
+  for (const p of problems) console.warn(`  ✖ ${p}`);
+  console.warn("  Deploy the site before sending, or recipients will see broken links.");
 }
-if (allLive) console.log("  ✔ Cover photo and location page are live");
-else console.warn("  Deploy the site before sending, or recipients will see broken links.");
 
 if (!values["no-open"]) execFile("open", [htmlPath]);

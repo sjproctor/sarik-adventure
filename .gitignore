@@ -34,3 +34,6 @@ next-env.d.ts
 
 # rendered email previews (pnpm email:preview)
 /.email-preview
+
+# record of who has been emailed for each location (pnpm email:send)
+/.email-sends
