@@ -1,5 +1,9 @@
 import { render, toPlainText } from "@react-email/render";
-import { LocationUpdate, type LocationUpdateProps } from "./LocationUpdate";
+import {
+  LocationUpdate,
+  emailFontUrls,
+  type LocationUpdateProps,
+} from "./LocationUpdate";
 
 /** Renders the email to its HTML and plain-text parts (send both). */
 export async function renderLocationUpdate(
@@ -10,16 +14,20 @@ export async function renderLocationUpdate(
 }
 
 /**
- * The email points at the LIVE site, so a location (or a new cover photo)
- * that hasn't been deployed yet shows a broken image and a 404 link. Returns
- * a message for each URL that isn't serving yet; empty means all good.
+ * The email points at the LIVE site, so a location (or a new cover photo, or
+ * the email fonts) that hasn't been deployed yet shows a broken image, a 404
+ * link, or fallback fonts. Returns a message for each URL that isn't serving
+ * yet; empty means all good.
  */
 export async function findUnreachableLinks(
   props: LocationUpdateProps
 ): Promise<string[]> {
+  const fonts = emailFontUrls(props.siteUrl);
   const checks = [
     ["Cover photo", props.location.cover.src],
     ["Location page", props.location.url],
+    ["Fraunces font", fonts.fraunces],
+    ["Nunito Sans font", fonts.nunitoSans],
   ] as const;
   const problems: string[] = [];
   for (const [label, url] of checks) {

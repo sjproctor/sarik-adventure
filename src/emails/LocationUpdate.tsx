@@ -35,6 +35,19 @@ const bodyFont =
 /** Width of the content column; the cover photo fills it edge to edge. */
 const CONTENT_WIDTH = 552;
 
+/**
+ * Web fonts are served from our own site (public/email/fonts) rather than
+ * Google Fonts: resources on a domain that doesn't match the sending domain
+ * look suspicious to Gmail and other receivers. Both are the Latin subsets,
+ * from Google Fonts (SIL Open Font License).
+ */
+export function emailFontUrls(siteUrl: string) {
+  return {
+    fraunces: `${siteUrl}/email/fonts/fraunces-600.woff2`,
+    nunitoSans: `${siteUrl}/email/fonts/nunito-sans.woff2`,
+  };
+}
+
 export type LocationUpdateProps = {
   /** Subscriber's first name for the greeting; omit for "Hi there". */
   name?: string;
@@ -79,7 +92,7 @@ export function LocationUpdate({
           fontFamily="Fraunces"
           fallbackFontFamily="Georgia"
           webFont={{
-            url: "https://fonts.gstatic.com/s/fraunces/v38/6NUh8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58nib1603gg7S2nfgRYIcaRyTCf7Tp05GNyXk.woff2",
+            url: emailFontUrls(siteUrl).fraunces,
             format: "woff2",
           }}
           fontWeight={600}
@@ -89,7 +102,7 @@ export function LocationUpdate({
           fontFamily="Nunito Sans"
           fallbackFontFamily="Helvetica"
           webFont={{
-            url: "https://fonts.gstatic.com/s/nunitosans/v19/pe0TMImSLYBIv1o4X1M8ce2xCx3yop4tQpF_MeTm0lfGWVpNn64CL7U8upHZIbMV51Q42ptCp7t1R-tQKr51.woff2",
+            url: emailFontUrls(siteUrl).nunitoSans,
             format: "woff2",
           }}
           fontWeight={400}

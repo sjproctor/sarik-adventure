@@ -40,7 +40,7 @@ console.log(`  ${join(outDir, "location-update.txt")}`);
 
 const problems = await findUnreachableLinks(props);
 if (problems.length === 0) {
-  console.log("  ✔ Cover photo and location page are live");
+  console.log("  ✔ Cover photo, location page, and fonts are live");
 } else {
   for (const p of problems) console.warn(`  ✖ ${p}`);
   console.warn("  Deploy the site before sending, or recipients will see broken links.");

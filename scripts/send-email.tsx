@@ -215,7 +215,7 @@ if (pending.length === 0) {
 }
 if (linkProblems.length > 0) {
   console.error(
-    "\n✖ Not sending: deploy the site first so the photo and link work."
+    "\n✖ Not sending: deploy the site first so the photo, link, and fonts work."
   );
   process.exit(1);
 }
