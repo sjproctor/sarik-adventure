@@ -101,7 +101,9 @@ export function LocationUpdate({
         style={{
           backgroundColor: color.cream,
           margin: 0,
-          padding: "24px 0",
+          // Side padding keeps the card's rounded corners off the screen edge
+          // on phones; on wider screens the card is centered anyway.
+          padding: "24px 12px",
           fontFamily: bodyFont,
           color: color.ink,
         }}
